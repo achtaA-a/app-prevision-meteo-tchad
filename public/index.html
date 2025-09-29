@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Météo Tchad</title>
+   <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🌤 Météo Tchad</h1>
+        
+        <select class="ville-select" id="villeSelect">
+            <option value="">Choisissez une ville...</option>
+        </select>
+
+        <div id="resultat">
+            <div class="loading">Sélectionnez une ville pour voir les prévisions météo</div>
+        </div>
+    </div>
+
+    <script>
+        const villeSelect = document.getElementById('villeSelect');
+        const resultat = document.getElementById('resultat');
+
+        // Charger les villes au démarrage
+        chargerVilles();
+
+        async function chargerVilles() {
+            try {
+                const response = await fetch('/villes');
+                const villes = await response.json();
+                
+                // Ajouter les villes au select
+                villes.forEach(ville => {
+                    const option = document.createElement('option');
+                    option.value = ville;
+                    option.textContent = ville;
+                    villeSelect.appendChild(option);
+                });
+                
+                // Écouter les changements
+                villeSelect.addEventListener('change', function() {
+                    if (this.value) {
+                        chargerMeteo(this.value);
+                    } else {
+                        resultat.innerHTML = '<div class="loading">Sélectionnez une ville pour voir les prévisions météo</div>';
+                    }
+                });
+                
+            } catch (error) {
+                resultat.innerHTML = '<div class="error">❌ Erreur de chargement des villes</div>';
+            }
+        }
+
+        async function chargerMeteo(ville) {
+            resultat.innerHTML = '<div class="loading">⏳ Chargement des données météo pour ' + ville + '...</div>';
+            
+            try {
+                const response = await fetch(`http://localhost:3000/meteo/${ville}`);
+                
+                if (!response.ok) {
+                    throw new Error('Erreur de chargement');
+                }
+                
+                const previsions = await response.json();
+                afficherPrevisions(previsions, ville);
+                
+            } catch (error) {
+                resultat.innerHTML = `
+                    <div class="error">
+                        ❌ Erreur de chargement pour ${ville}
+                        <br><small>${error.message}</small>
+                    </div>
+                `;
+            }
+        }
+
+        function afficherPrevisions(previsions, ville) {
+            let html = `<h2 style="margin-bottom: 20px; color: #2d3436;">Prévisions 7 jours pour ${ville}</h2>`;
+            
+            previsions.forEach(jour => {
+                html += `
+                    <div class="prevision">
+                        <div class="prevision-info">
+                            <div class="prevision-date">${jour.date}</div>
+                            <div class="prevision-details">${jour.condition} • Humidité: ${jour.humidite}%</div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <img src="https://openweathermap.org/img/wn/${jour.icone}@2x.png" 
+                                 alt="${jour.condition}" 
+                                 class="icone-meteo">
+                            <div class="prevision-temp">
+                                ${jour.temperature}°C
+                                <div style="font-size: 0.8rem; color: #636e72;">
+                                    Min: ${jour.min}°C / Max: ${jour.max}°C
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            resultat.innerHTML = html;
+        }
+    </script>
+</body>
+</html>

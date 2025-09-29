@@ -1,0 +1,27 @@
+{
+  "name": "weather-tchad-api",
+  "version": "1.0.0",
+  "description": "API météo pour les villes du Tchad",
+  "main": "serveur.js",
+  "scripts": {
+    "start": "node serveur.js",
+    "dev": "nodemon serveur.js"
+  },
+  "dependencies": {
+    "axios": "^1.12.2",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.2",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "keywords": [
+    "météo",
+    "tchad",
+    "api",
+    "express"
+  ],
+  "author": "Votre nom",
+  "license": "MIT"
+}
